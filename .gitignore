@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets: only .env.example goes in the repo
+.env
+
+# Local data and indexes (rebuilt by scripts)
+chroma_db/
+*.duckdb
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
