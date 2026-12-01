@@ -1,0 +1,15 @@
+name: One-time issues update
+on:
+  push:
+    branches: [chore/issues-update-2]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/backlog/update.sh
