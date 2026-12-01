@@ -22,3 +22,6 @@ chroma_db/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local health check output
+scripts/health_result.txt
