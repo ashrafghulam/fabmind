@@ -1,25 +1,29 @@
 # FabMind: Semiconductor AI Assistant
 ## Software Requirements Specification and 8-Week Project Plan
 
-Author: Ghulam Ashraf (高睿廷) · Version 1.0 · 28 Nov 2026
+Author: Ghulam Ashraf (高睿廷) · Version 1.1 · 1 Dec 2026
+
+> v1.1 change: FabMind is framed as a **general agentic RAG system** (any documents + any SQL database); semiconductor wafer-defect data is the demo domain. The wafer-map CNN becomes one small optional tool, and Sprint 3 focuses on agent depth (multi-step planning, memory) instead of vision. US-25 adds a second demo domain to prove the system is general.
 Schedule: 4 two-week sprints, 30 Nov 2026 to 24 Jan 2027
 
 ---
 
 ## 1. Overview
 
-FabMind is one open-source app that shows the LLM skills Taiwan AI job posts ask for (RAG, agents, tool calling, evals, local models, Docker, cloud, Kubernetes), joined to my own published wafer-defect model.
+FabMind is an open-source **agentic RAG system**: it answers questions over any document collection with cited sources, queries any SQL database in plain language, and plans multi-step tasks with tools. It shows the LLM skills AI engineer job posts ask for (RAG, agents, tool calling, MCP, evals, local models, Docker, cloud, Kubernetes).
+
+The core is domain-agnostic: documents, database schema and tools are configuration. The demo domain is semiconductor wafer defects (public papers + a synthetic defect table), with my thesis wafer-map CNN as one optional plug-in tool. A second demo domain (US-25) shows the same code works elsewhere.
 
 **Problem.** Engineers who study wafer defects jump between papers, defect records and image tools. They cannot ask one plain question such as "Which defect type rose last week, and what usually causes it?"
 
-**Vision.** A chat assistant that answers with cited sources, queries defect data, classifies an uploaded wafer map and writes a short report.
+**Vision.** A chat assistant that answers with cited sources, queries tabular data, plans multi-step tasks across tools, and remembers the conversation. In the demo domain it can also classify an uploaded wafer map through a plug-in tool.
 
 **Users (personas)**
 - **Process engineer**: asks questions in English or Traditional Chinese, wants cited answers.
 - **Data analyst**: asks for trends and charts from defect records.
 - **Recruiter / interviewer**: opens the demo and README, checks the eval numbers.
 
-**In scope**: document Q&A (RAG), LangGraph agent with tools, MCP server, wafer-map classification with my thesis CNN, LLM-written reports, evals, Docker, a cloud demo, local Kubernetes.
+**In scope**: document Q&A (RAG), LangGraph agent with tools, multi-step planning, conversation memory, MCP server, a pluggable tool interface (wafer-map CNN as the example plug-in), evals, guardrails, Docker, a cloud demo, local Kubernetes, a second demo domain.
 
 **Out of scope**: real fab data, hardware or equipment integration, user accounts and billing, training an LLM from scratch.
 
@@ -45,7 +49,8 @@ FabMind is one open-source app that shows the LLM skills Taiwan AI job posts ask
 | MCP | Growing | 2 | MCP server exposing tools |
 | Tracing (Langfuse) | Medium | 2 | Trace screenshots |
 | SQL | High | 2 | Text-to-SQL tool on DuckDB |
-| Computer vision + LLM | High (semiconductor) | 3 | Wafer-map upload to report |
+| Multi-step agents, memory | Very high | 3 | Planner + state across turns |
+| Pluggable tools (CV example) | Medium | 3 | Wafer-map CNN as optional tool |
 | Guardrails | Medium | 3 | Injection + SQL checks with tests |
 | Cloud (GCP Cloud Run) | Medium | 4 | Public demo link |
 | Kubernetes basics | Medium | 4 | Manifests on minikube |
@@ -100,11 +105,13 @@ Already strong (reused): Python, PyTorch, thesis CNN, Streamlit, pandas, statist
 | FR-7 | Text-to-SQL on the synthetic defect table (read-only) | Must | 2 |
 | FR-8 | Chart tool draws a trend from a SQL result | Should | 2 |
 | FR-9 | MCP server exposes search, SQL and classify tools | Should | 2 |
-| FR-10 | Upload a wafer map; thesis CNN returns defect type + confidence | Must | 3 |
-| FR-11 | Agent writes a defect report: class, confidence, likely causes with sources | Must | 3 |
+| FR-10 | Plug-in tool interface; example: wafer-map CNN returns class + confidence (optional) | Should | 3 |
+| FR-11 | Agent plans multi-step tasks across tools and writes a cited summary | Must | 3 |
 | FR-12 | Block prompt injection; never run SQL that writes data | Must | 3 |
 | FR-13 | `make eval` runs the test sets and writes a metrics report | Must | 1 to 3 |
 | FR-14 | Public demo on Cloud Run with sample data | Should | 4 |
+| FR-15 | Follow-up questions reuse earlier results (conversation memory) | Must | 3 |
+| FR-16 | Documents, DB schema and tools set by config; a second domain runs without code changes | Must | 4 |
 
 ### Non-functional
 
@@ -157,7 +164,7 @@ Python 3.11, dependencies managed with `uv` in `pyproject.toml`.
 3. Docker Compose wraps 1–2 before Sprint 1 ends.
 4. RAG chain becomes the first agent tool; SQL tool needs the synthetic DuckDB table.
 5. Tools before the MCP server (it only re-exposes them).
-6. CNN exported to ONNX → classify tool → report writer.
+6. Multi-step planner and memory on top of the router; CNN plug-in tool added through the same tool interface.
 7. Guardrails wrap the finished agent; cloud and K8s deploy the frozen v0.3 image.
 
 ---
@@ -262,12 +269,13 @@ classDiagram
 3. DuckDB returns rows; `ChartTool` draws the trend.
 4. Agent answers in words + chart, labeled synthetic.
 
-**C. Wafer-map report (Sprint 3)**
-1. User uploads a wafer-map image.
-2. `ClassifyTool` runs the ONNX CNN, stores `Prediction` in `AgentState`.
-3. `DocSearchTool` finds likely causes for that defect type.
-4. `ReportTool` writes a Markdown report: class, confidence, causes with sources.
-5. Follow-up questions reuse the stored prediction.
+**C. Multi-step task (Sprint 3)**
+1. User asks: "Which defect type rose most last month, and what usually causes it?"
+2. Planner splits it into steps: `SqlTool` (find the type) → `DocSearchTool` (causes) → `ReportTool` (cited summary).
+3. Results of each step are stored in `AgentState`.
+4. The answer cites the SQL result and the document sources.
+5. Follow-up questions ("and the month before?") reuse the stored results.
+6. Optional plug-in: if a wafer map is uploaded, `ClassifyTool` (ONNX CNN) adds class + confidence as one more step.
 
 ---
 
@@ -293,9 +301,9 @@ Results go to `docs/eval_report.md` every sprint, failures included.
 
 ---
 
-## 8. Product backlog (24 stories, 78 points)
+## 8. Product backlog (25 stories, 75 points)
 
-Epics: E1 Document Q&A · E2 Agent and tools · E3 Vision and reports · E4 Quality and safety · E5 Deploy and portfolio
+Epics: E1 Document Q&A · E2 Agent and tools · E3 Agent depth and plug-ins · E4 Quality and safety · E5 Deploy and portfolio
 
 | ID | User story | Acceptance criteria | Pts | Sprint |
 |---|---|---|---|---|
@@ -314,17 +322,18 @@ Epics: E1 Document Q&A · E2 Agent and tools · E3 Vision and reports · E4 Qual
 | US-13 | As a user, I want the agent to pick the right tool | LangGraph router; 40-question tool-choice eval | 5 | 2 |
 | US-14 | As a developer, I want an MCP server | Lists 3 tools; tested from an MCP client | 3 | 2 |
 | US-15 | As a developer, I want traces | Langfuse in Compose; every run traced | 2 | 2 |
-| US-16 | As an engineer, I want to upload a wafer map and get its defect type | ONNX CNN returns class + confidence < 1 s | 5 | 3 |
-| US-17 | As an engineer, I want a defect report | Class, confidence, causes with sources; Markdown download | 5 | 3 |
+| US-16 | As a developer, I want a plug-in tool interface, so new tools are easy to add | Tool base class + registry; wafer-map ONNX CNN added as an optional plug-in (class + confidence < 1 s) | 3 | 3 |
+| US-17 | As a user, I want the agent to plan multi-step tasks | Planner splits a question into steps across tools (e.g. SQL → doc search → summary); cited Markdown answer; 15-task eval | 5 | 3 |
 | US-18 | As an owner, I want injection and SQL guards | 20 attacks blocked; write SQL rejected | 3 | 3 |
-| US-19 | As an engineer, I want follow-up questions on a report | Image result kept in state | 3 | 3 |
+| US-19 | As a user, I want follow-up questions to work | Conversation memory: earlier results kept in agent state; 10 follow-up eval cases | 3 | 3 |
 | US-20 | As a developer, I want evals in CI | Short eval set in CI; thresholds enforced | 3 | 3 |
 | US-21 | As a recruiter, I want a public demo link | Cloud Run deploy with sample data; link in README | 5 | 4 |
 | US-22 | As a developer, I want Kubernetes manifests | Runs on minikube; manifests in `k8s/` | 5 | 4 |
 | US-23 | As a reader, I want clear docs | Architecture page, eval report, 2-min demo video | 3 | 4 |
 | US-24 | As a job seeker, I want a write-up | Blog/LinkedIn article with results and lessons | 3 | 4 |
+| US-25 | As a recruiter, I want to see it is general | Second demo domain (another public document set + table) runs by config only; short eval | 3 | 4 |
 
-Sprint totals: S1 = 23, S2 = 20, S3 = 19, S4 = 16.
+Sprint totals: S1 = 23, S2 = 20, S3 = 17, S4 = 19.
 
 ---
 
@@ -337,12 +346,12 @@ gantt
   section Sprints
   Sprint 1 RAG core        :s1, 2026-11-30, 14d
   Sprint 2 Agent           :s2, 2026-12-14, 14d
-  Sprint 3 Vision          :s3, 2026-12-28, 14d
+  Sprint 3 Agent depth     :s3, 2026-12-28, 14d
   Sprint 4 Ship            :s4, 2027-01-11, 14d
   section Releases
   v0.1 RAG eval passes     :milestone, 2026-12-13, 0d
   v0.2 right tool 90%      :milestone, 2026-12-27, 0d
-  v0.3 attacks blocked     :milestone, 2027-01-10, 0d
+  v0.3 plans + memory      :milestone, 2027-01-10, 0d
   v1.0 demo live           :milestone, 2027-01-24, 0d
 ```
 
@@ -350,8 +359,8 @@ gantt
 |---|---|---|---|---|---|
 | 1 | Ask the papers, get cited answers, offline | US-01–09 | 23 | v0.1 | Built a local RAG assistant (Ollama, LangChain, Chroma, FastAPI, Docker) with Ragas evaluation |
 | 2 | Agent that picks tools: search, SQL, chart | US-10–15 | 20 | v0.2 | Built a LangGraph agent with tool calling, text-to-SQL and an MCP server, traced in Langfuse |
-| 3 | Wafer map in, cited defect report out | US-16–20 | 19 | v0.3 | Combined my published CNN with an LLM agent to produce cited wafer-defect reports, with guardrails |
-| 4 | Public, documented, deployed | US-21–24 | 16 | v1.0 | Deployed on Google Cloud Run and Kubernetes; CI runs evals on every push |
+| 3 | Agent depth: planning, memory, plug-ins, guardrails | US-16–20 | 17 | v0.3 | Added multi-step planning, conversation memory, a plug-in tool interface and guardrails to an LLM agent, with evals in CI |
+| 4 | Public, documented, deployed, general | US-21–25 | 19 | v1.0 | Deployed on Google Cloud Run and Kubernetes; showed the same system on a second domain |
 
 **Sprint 1 day by day (≈2 h/day, mornings)**
 1. Mon 30 Nov: sprint planning; repo, issues, board (US-01).

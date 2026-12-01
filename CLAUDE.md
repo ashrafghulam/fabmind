@@ -1,8 +1,8 @@
 # CLAUDE.md — instructions for Claude Code in the FabMind repo
 
 ## Project
-FabMind is a semiconductor AI assistant: RAG over public documents, a LangGraph agent with tools (doc search, text-to-SQL, chart, wafer-map classify, report), an MCP server, evals, Docker, Cloud Run and Kubernetes.
-The full spec is `docs/SRS.md`. Read it before any task. User stories are US-01 to US-24 (section 8).
+FabMind is a general agentic RAG system: RAG over any document collection, a LangGraph agent with tools (doc search, text-to-SQL, chart, report, plug-in tools), multi-step planning, conversation memory, an MCP server, evals, Docker, Cloud Run and Kubernetes. The demo domain is semiconductor wafer defects; keep the core domain-agnostic (domain details live in config and data, not in code). The wafer-map CNN is one optional plug-in tool.
+The full spec is `docs/SRS.md`. Read it before any task. User stories are US-01 to US-25 (section 8).
 
 ## Owner
 Ghulam Ashraf, M.S. Software Engineering and Management (Taiwan, 2026). Main language Python. This is a portfolio project for AI/ML engineer job applications, so **he must understand every line**.
