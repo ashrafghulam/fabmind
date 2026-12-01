@@ -49,6 +49,15 @@ def check_embedding(client: httpx.Client, model: str) -> bool:
     return bool(vectors) and len(vectors[0]) > 0
 
 
+def ollama_error(resp: httpx.Response) -> str:
+    """Return Ollama's own error message (it sends {"error": "..."}), or the status line."""
+    try:
+        message = resp.json().get("error")
+    except ValueError:
+        message = None
+    return f"HTTP {resp.status_code}: {message or resp.reason_phrase}"
+
+
 def run_health_check(settings: Settings, client: httpx.Client | None = None) -> HealthReport:
     """Check Ollama, then the LLM, then the embedding model.
 
@@ -70,6 +79,8 @@ def run_health_check(settings: Settings, client: httpx.Client | None = None) -> 
         ):
             try:
                 setattr(report, f"{name}_ok", check(client, model))
+            except httpx.HTTPStatusError as exc:
+                report.errors.append(f"Model '{model}' failed: {ollama_error(exc.response)}")
             except httpx.HTTPError as exc:
                 report.errors.append(f"Model '{model}' failed: {exc}")
         return report

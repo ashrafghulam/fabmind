@@ -56,6 +56,7 @@ def test_missing_embedding_model() -> None:
     assert report.llm_ok
     assert not report.embed_ok
     assert "emb-y" in report.errors[0]
+    assert "model not found" in report.errors[0]
 
 
 def test_settings_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

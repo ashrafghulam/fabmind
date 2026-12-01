@@ -27,7 +27,7 @@ scripts\setup_models.cmd         # Windows: installs Ollama if missing, pulls mo
 uv run python -m app.health      # health check only (exit code 0 = healthy)
 ```
 
-On a slow laptop, set `LLM_MODEL=llama3.2:3b` in `.env`.
+On a laptop with limited RAM, set `LLM_MODEL=qwen2.5:3b` in `.env` (the 7B model failed to load on my 8 GB-class laptop: "unable to allocate CPU buffer").
 
 ## Docs
 

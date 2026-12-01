@@ -4,8 +4,12 @@ REM pull the LLM and embedding models, then run the health check.
 REM Double-click this file, or run it from the project folder.
 cd /d "%~dp0.."
 
+REM Defaults; values in .env (if it exists) override them.
 set LLM_MODEL=qwen2.5:7b
 set EMBED_MODEL=bge-m3
+if exist .env (
+    for /f "usebackq eol=# tokens=1,* delims==" %%a in (".env") do set "%%a=%%b"
+)
 
 where ollama >nul 2>nul
 if errorlevel 1 (
@@ -14,13 +18,17 @@ if errorlevel 1 (
     set "PATH=%PATH%;%LOCALAPPDATA%\Programs\Ollama"
 )
 
-REM Make sure the Ollama server is running (harmless if it already is)
-start "" /b ollama serve >nul 2>nul
-timeout /t 5 /nobreak >nul
+REM Start the Ollama server only if it is not already running
+REM (the Ollama app normally runs it in the background).
+ollama list >nul 2>nul
+if errorlevel 1 (
+    start "" "%LOCALAPPDATA%\Programs\Ollama\ollama app.exe"
+    timeout /t 10 /nobreak >nul
+)
 
-echo Pulling %LLM_MODEL% (about 4.7 GB)...
+echo Pulling %LLM_MODEL%...
 ollama pull %LLM_MODEL%
-echo Pulling %EMBED_MODEL% (about 1.2 GB)...
+echo Pulling %EMBED_MODEL%...
 ollama pull %EMBED_MODEL%
 
 echo Running health check...
