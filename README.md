@@ -17,6 +17,18 @@ uv run mypy app         # type check
 uv run pytest           # tests
 ```
 
+## Local models (Ollama)
+
+FabMind runs fully offline with [Ollama](https://ollama.com). Model names come from `.env` (see `.env.example`); defaults are `qwen2.5:7b` (LLM) and `bge-m3` (embeddings).
+
+```bash
+scripts/setup_models.sh          # Linux/macOS: pull models + health check
+scripts\setup_models.cmd         # Windows: installs Ollama if missing, pulls models, health check
+uv run python -m app.health      # health check only (exit code 0 = healthy)
+```
+
+On a laptop with limited RAM, set `LLM_MODEL=qwen2.5:3b` in `.env` (the 7B model failed to load on my 8 GB-class laptop: "unable to allocate CPU buffer").
+
 ## Docs
 
 - Requirements and plan: [docs/SRS.md](docs/SRS.md)
