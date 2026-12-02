@@ -18,6 +18,13 @@ class Settings(BaseSettings):
     embed_model: str = "bge-m3"
     request_timeout: float = 120.0
 
+    # Document ingestion (US-03)
+    docs_dir: str = "data/docs"
+    chroma_dir: str = "data/chroma"
+    collection_name: str = "docs"
+    chunk_size: int = 1000
+    chunk_overlap: int = 150
+
 
 @lru_cache
 def get_settings() -> Settings:

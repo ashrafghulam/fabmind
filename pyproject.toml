@@ -5,8 +5,11 @@ description = "Semiconductor AI assistant: cited RAG answers, a tool-using agent
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "chromadb>=1.5.9",
     "httpx>=0.29.0",
+    "langchain-text-splitters>=1.2.0",
     "pydantic-settings>=2.16.3",
+    "pypdf>=7.2.0",
 ]
 
 [dependency-groups]
