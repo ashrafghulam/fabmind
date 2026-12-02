@@ -28,10 +28,17 @@ def file_hash(path: Path) -> str:
 
 
 def list_documents(docs_dir: Path) -> list[Path]:
-    """All supported files in the folder (not recursive), sorted by name."""
+    """All supported files in the folder (not recursive), sorted by name.
+
+    README files are skipped: they describe the folder, they are not documents.
+    """
     if not docs_dir.exists():
         return []
-    return sorted(p for p in docs_dir.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED)
+    return sorted(
+        p
+        for p in docs_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in SUPPORTED and not p.stem.upper().startswith("README")
+    )
 
 
 def load_pages(path: Path) -> list[Page]:

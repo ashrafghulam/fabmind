@@ -34,6 +34,7 @@ def setup(tmp_path: Path) -> tuple[Settings, Path, object]:
     )
     (docs / "中文.md").write_text("晶圓邊緣環狀缺陷常與蝕刻製程有關。" * 40)
     shutil.copy(FIXTURES / "sample.pdf", docs / "sample.pdf")
+    (docs / "README.md").write_text("This folder holds the documents.")  # must be ignored
     settings = Settings(
         docs_dir=str(docs), chroma_dir=str(tmp_path / "chroma"), chunk_size=300, chunk_overlap=50
     )
