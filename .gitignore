@@ -25,3 +25,11 @@ Thumbs.db
 
 # Local health check output
 scripts/health_result.txt
+
+# Documents and vector index (papers belong to their authors; not committed)
+data/docs/*
+!data/docs/README.md
+data/chroma/
+
+# Linux virtual environment used from WSL
+.venv-wsl/

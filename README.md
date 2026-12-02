@@ -31,6 +31,15 @@ uv run python -m app.health      # health check only (exit code 0 = healthy)
 
 On a laptop with limited RAM, set `LLM_MODEL=qwen2.5:3b` in `.env` (the 7B model failed to load on my 8 GB-class laptop: "unable to allocate CPU buffer").
 
+## Documents (RAG index)
+
+```bash
+uv run python scripts/download_papers.py --max 25   # open-access demo papers from arXiv (kept local, not committed)
+uv run python -m app.rag.ingest                      # chunk, embed (bge-m3) and store in Chroma; re-runs skip unchanged files
+```
+
+Any PDF, Markdown or text files in `data/docs/` work; see [data/docs/README.md](data/docs/README.md). Windows: `scripts\ingest_docs.cmd` does both steps.
+
 ## Docs
 
 - Requirements and plan: [docs/SRS.md](docs/SRS.md)
