@@ -47,17 +47,33 @@ def parse_feed(xml_text: str) -> list[Paper]:
     return papers
 
 
+def get_with_retry(client: httpx.Client, url: str, **kwargs: object) -> httpx.Response | None:
+    """GET with 3 tries and growing pauses (arXiv answers 429/503 when busy).
+
+    Returns None instead of raising, so one bad paper never stops the run.
+    """
+    for attempt in range(3):
+        try:
+            resp = client.get(url, **kwargs)  # type: ignore[arg-type]
+            if resp.status_code == 200:
+                return resp
+            print(f"  HTTP {resp.status_code} for {url}, retrying...")
+        except httpx.HTTPError as exc:
+            print(f"  {type(exc).__name__} for {url}, retrying...")
+        time.sleep(5 * (attempt + 1))
+    return None
+
+
 def search(client: httpx.Client, query: str, max_results: int) -> list[Paper]:
-    """Run one arXiv search query."""
+    """Run one arXiv search query (empty list if arXiv does not answer)."""
     params: dict[str, str | int] = {
         "search_query": query,
         "start": 0,
         "max_results": max_results,
         "sortBy": "relevance",
     }
-    resp = client.get(API, params=params)
-    resp.raise_for_status()
-    return parse_feed(resp.text)
+    resp = get_with_retry(client, API, params=params)
+    return parse_feed(resp.text) if resp is not None else []
 
 
 def safe_name(paper: Paper) -> str:
@@ -89,9 +105,9 @@ def main() -> None:
         for i, p in enumerate(papers, 1):
             target = out / safe_name(p)
             if not target.exists():
-                resp = client.get(p.pdf_url)
-                if resp.status_code != 200 or not resp.content.startswith(b"%PDF"):
-                    print(f"[{i}/{len(papers)}] skipped {p.arxiv_id} (HTTP {resp.status_code})")
+                resp = get_with_retry(client, p.pdf_url)
+                if resp is None or not resp.content.startswith(b"%PDF"):
+                    print(f"[{i}/{len(papers)}] skipped {p.arxiv_id} (download failed)")
                     continue
                 target.write_bytes(resp.content)
                 time.sleep(3)

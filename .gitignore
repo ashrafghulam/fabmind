@@ -30,3 +30,6 @@ scripts/health_result.txt
 data/docs/*
 !data/docs/README.md
 data/chroma/
+
+# Linux virtual environment used from WSL
+.venv-wsl/
