@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/ashrafghulam/fabmind/actions/workflows/ci.yml/badge.svg)](https://github.com/ashrafghulam/fabmind/actions/workflows/ci.yml)
 
-A semiconductor AI assistant that answers questions about public wafer-defect papers with cited sources, queries a synthetic defect table, and classifies wafer maps from the public WM-811K dataset.
+An offline **agentic RAG system**: cited answers over any document collection, plain-language questions over any SQL database, multi-step planning with tools, conversation memory, an MCP server and measured evaluation. Runs on local models with Ollama.
 
-> Status: early development (Sprint 1). Personal portfolio project. Not used in any real fab; all defect/lot records are synthetic.
+**Demo domain:** semiconductor wafer defects (public papers, a synthetic defect table, and an optional wafer-map CNN tool trained on the public WM-811K dataset). A second demo domain is planned to show the core is general.
+
+> Status: early development (Sprint 1). Personal learning and portfolio project. Not used in any real fab; all defect/lot records are synthetic.
 
 ## Quick start (developers)
 
