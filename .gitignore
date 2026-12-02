@@ -33,3 +33,4 @@ data/chroma/
 
 # Linux virtual environment used from WSL
 .venv-wsl/
+docs/reports/

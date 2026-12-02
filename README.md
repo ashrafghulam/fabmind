@@ -44,3 +44,5 @@ Any PDF, Markdown or text files in `data/docs/` work; see [data/docs/README.md](
 
 - Requirements and plan: [docs/SRS.md](docs/SRS.md)
 - Daily log: [docs/devlog.md](docs/devlog.md)
+- Problems met and their fixes: [docs/blockers.csv](docs/blockers.csv)
+- Status report (Excel, built from GitHub, git and the docs above): `uv run python scripts/work_report.py` writes `docs/reports/FabMind_Status_Report.xlsx`. Hours come from [docs/timesheet.csv](docs/timesheet.csv) when given, otherwise they are estimated from commit times and marked "est.".

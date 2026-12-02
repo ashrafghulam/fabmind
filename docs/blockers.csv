@@ -1,0 +1,9 @@
+date,story,problem,impact,fix,status
+2026-11-30,US-01,pytest could not import the app package,Tests failed in CI,Added pythonpath = ["."] to the pytest config,Resolved
+2026-12-01,US-02,Windows Smart App Control blocked uv's own Python build,Could not run uv on the laptop,Installed official Python 3.11 with winget; uv uses the system Python,Resolved
+2026-12-01,US-02,qwen2.5:7b failed to load: unable to allocate CPU buffer,Not enough free RAM on the laptop,Laptop uses qwen2.5:3b via .env; 7B stays the default for the lab GPU,Resolved
+2026-12-01,US-02,Setup script started a second Ollama server (HTTP 500),Health check failed,Start Ollama only if it is not running; health check now shows Ollama's error text,Resolved
+2026-12-02,US-03,Smart App Control blocked chromadb and langchain DLLs,Ingestion could not run on Windows,Run the Python work inside WSL2 Ubuntu; WSL reaches Windows Ollama on localhost,Resolved
+2026-12-02,US-03,arXiv download stopped after 8 papers,Fewer than 20 documents,Retries with backoff; 3 withdrawn papers (404) are skipped,Resolved
+2026-12-02,US-03,uv not found when the script ran in WSL,Ingest script failed,Script adds uv to PATH and uses the WSL virtual env,Resolved
+2026-12-03,US-03,The docs folder README was indexed as a document,23 files instead of 22,list_documents skips README files; test added,Resolved
