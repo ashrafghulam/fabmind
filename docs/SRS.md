@@ -3,7 +3,7 @@
 
 Author: Ghulam Ashraf (高睿廷) · Version 1.1 · 1 Dec 2026
 
-> v1.1 change: FabMind is framed as a **general agentic RAG system** (any documents + any SQL database); semiconductor wafer-defect data is the demo domain. The wafer-map CNN becomes one small optional tool, and Sprint 3 focuses on agent depth (multi-step planning, memory) instead of vision. US-25 adds a second demo domain to prove the system is general.
+> v1.1 change (also adds hybrid search + reranking in US-04, retries/step limit in US-17, latency and token numbers in US-15): FabMind is framed as a **general agentic RAG system** (any documents + any SQL database); semiconductor wafer-defect data is the demo domain. The wafer-map CNN becomes one small optional tool, and Sprint 3 focuses on agent depth (multi-step planning, memory) instead of vision. US-25 adds a second demo domain to prove the system is general.
 Schedule: 4 two-week sprints, 30 Nov 2026 to 24 Jan 2027
 
 ---
@@ -259,7 +259,7 @@ classDiagram
 **A. Document question (Sprint 1)**
 1. User asks in the chat UI; FastAPI passes it to the agent.
 2. `Guard.check_input` rejects prompt-injection text.
-3. `DocSearchTool` embeds the question, gets top-5 chunks from Chroma.
+3. `DocSearchTool` runs hybrid retrieval (vector search in Chroma + BM25 keyword search), reranks, and keeps the top-5 chunks.
 4. LLM answers only from those chunks, citing file and page.
 5. If no chunk passes the relevance threshold → "not found in the documents".
 
@@ -310,7 +310,7 @@ Epics: E1 Document Q&A · E2 Agent and tools · E3 Agent depth and plug-ins · E
 | US-01 | As a developer, I want a repo skeleton with CI, so every change is checked | uv project, ruff, mypy, pytest on push; CI badge in README | 2 | 1 |
 | US-02 | As a developer, I want Ollama + embeddings running, so the app works offline | Script pulls models; health check returns OK | 2 | 1 |
 | US-03 | As an engineer, I want to ingest PDFs, so my papers are searchable | 20+ docs chunked and embedded; re-ingest skips unchanged files | 3 | 1 |
-| US-04 | As an engineer, I want answers with sources, so I can trust them | Every answer lists file + page; off-topic question gets "not found" | 5 | 1 |
+| US-04 | As an engineer, I want answers with sources, so I can trust them | Hybrid retrieval (vector + BM25) with reranking; every answer lists file + page; off-topic question gets "not found" | 5 | 1 |
 | US-05 | As an engineer, I want to ask in Chinese | Chinese question → Chinese answer with sources | 2 | 1 |
 | US-06 | As a developer, I want FastAPI `/ask`, so any UI can call it | OpenAPI docs; typed request/response | 2 | 1 |
 | US-07 | As a user, I want a chat UI | Streamlit chat with history and source links | 2 | 1 |
@@ -321,9 +321,9 @@ Epics: E1 Document Q&A · E2 Agent and tools · E3 Agent depth and plug-ins · E
 | US-12 | As an analyst, I want trend charts | Chart tool returns a Plotly chart in chat | 3 | 2 |
 | US-13 | As a user, I want the agent to pick the right tool | LangGraph router; 40-question tool-choice eval | 5 | 2 |
 | US-14 | As a developer, I want an MCP server | Lists 3 tools; tested from an MCP client | 3 | 2 |
-| US-15 | As a developer, I want traces | Langfuse in Compose; every run traced | 2 | 2 |
+| US-15 | As a developer, I want traces | Langfuse in Compose; every run traced with latency and token counts; numbers in the eval report | 2 | 2 |
 | US-16 | As a developer, I want a plug-in tool interface, so new tools are easy to add | Tool base class + registry; wafer-map ONNX CNN added as an optional plug-in (class + confidence < 1 s) | 3 | 3 |
-| US-17 | As a user, I want the agent to plan multi-step tasks | Planner splits a question into steps across tools (e.g. SQL → doc search → summary); cited Markdown answer; 15-task eval | 5 | 3 |
+| US-17 | As a user, I want the agent to plan multi-step tasks | Planner splits a question into steps across tools (e.g. SQL → doc search → summary); retries on tool errors, step limit and fallback answer; cited Markdown answer; 15-task eval | 5 | 3 |
 | US-18 | As an owner, I want injection and SQL guards | 20 attacks blocked; write SQL rejected | 3 | 3 |
 | US-19 | As a user, I want follow-up questions to work | Conversation memory: earlier results kept in agent state; 10 follow-up eval cases | 3 | 3 |
 | US-20 | As a developer, I want evals in CI | Short eval set in CI; thresholds enforced | 3 | 3 |
